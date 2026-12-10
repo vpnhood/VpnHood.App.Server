@@ -52,7 +52,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
-  # One ubuntu job builds BOTH Linux (x64/arm64/any + msquic) and Windows-x64 (self-contained zip),
+  # One ubuntu job builds BOTH Linux (x64/arm64/any, MsQuic in each package) and Windows-x64 (self-contained zip),
   # because the server has no MSI/Advanced-Installer step that would require a windows runner.
   build:
     runs-on: ubuntu-latest

@@ -66,8 +66,14 @@ jobs:
       - name: Resolve the commit
         id: sha
         run: echo "sha=$(git -C code rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # The SDK global.json names, by its version: setup-dotnet reads that file's rollForward latestMajor as the
+      # LTS channel and installs .NET 10, and the build, run from outside code/, takes the runner's newest SDK.
+      - name: Read the SDK version global.json names
+        id: sdk
+        shell: pwsh
+        run: '"version=$((Get-Content code/global.json -Raw | ConvertFrom-Json).sdk.version)" >> $env:GITHUB_OUTPUT'
       - uses: actions/setup-dotnet@v6
-        with: { global-json-file: code/global.json }
+        with: { dotnet-version: "${{ steps.sdk.outputs.version }}" }
       - name: Resolve module dir
         shell: pwsh
         run: |
@@ -105,8 +111,13 @@ jobs:
       - name: Checkout monorepo code
         uses: actions/checkout@v7
         with: { repository: "${{ env.CODE_REPO }}", ref: "${{ needs.build.outputs.sha }}", path: code }
+      # The SDK global.json names, as the build job takes it.
+      - name: Read the SDK version global.json names
+        id: sdk
+        shell: pwsh
+        run: '"version=$((Get-Content code/global.json -Raw | ConvertFrom-Json).sdk.version)" >> $env:GITHUB_OUTPUT'
       - uses: actions/setup-dotnet@v6
-        with: { global-json-file: code/global.json }
+        with: { dotnet-version: "${{ steps.sdk.outputs.version }}" }
       - name: Resolve module dir + docker tags
         shell: pwsh
         run: |
@@ -172,8 +183,13 @@ jobs:
       - name: Checkout monorepo code
         uses: actions/checkout@v7
         with: { repository: "${{ env.CODE_REPO }}", ref: "${{ needs.build.outputs.sha }}", path: code }
+      # The SDK global.json names, as the build job takes it.
+      - name: Read the SDK version global.json names
+        id: sdk
+        shell: pwsh
+        run: '"version=$((Get-Content code/global.json -Raw | ConvertFrom-Json).sdk.version)" >> $env:GITHUB_OUTPUT'
       - uses: actions/setup-dotnet@v6
-        with: { global-json-file: code/global.json }
+        with: { dotnet-version: "${{ steps.sdk.outputs.version }}" }
       - name: Resolve module dir
         shell: pwsh
         run: |
